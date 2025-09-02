@@ -20,6 +20,9 @@ import FormBuilder from './pages/FormBuilder';
 import GeneratedForm from './pages/GeneratedForm';
 import ClientForm from './pages/ClientForm';
 import ClientPortal from './pages/ClientPortal';
+import CategoryMaster from './pages/CategoryMaster';
+import SubmissionsPage from './pages/SubmissionsPage';
+import SubmissionDetail from './pages/SubmissionDetail';
 
 function App() {
   return (
@@ -44,6 +47,9 @@ function App() {
               <Route path="/generated-form" element={<GeneratedForm />} />
               <Route path="/client-form" element={<ClientForm />} />
               <Route path="/client-portal" element={<ClientPortal />} />
+              <Route path="/category-master" element={<CategoryMaster />} />
+              <Route path="/submissions" element={<SubmissionsPage />} />
+              <Route path="/submission-detail/:id" element={<SubmissionDetail />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>

@@ -117,25 +117,25 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {stats.map((stat) => (
-          <Card key={stat.name} className="relative">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <stat.icon className="h-8 w-8 text-blue-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">
-                  {stat.name}
-                </p>
-                <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {stat.value}
-                </p>
-                <p className={`text-sm ${
-                  stat.changeType === 'increase' ? 'text-green-600' : 
-                  stat.changeType === 'decrease' ? 'text-red-600' : 'text-gray-600'
+          <Card key={stat.name} className="p-4">
+            <div className="flex flex-col space-y-3">
+              <div className="flex items-center justify-between">
+                <stat.icon className="h-6 w-6 text-blue-600 flex-shrink-0" />
+                <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                  stat.changeType === 'increase' ? 'text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-900/30' : 
+                  stat.changeType === 'decrease' ? 'text-red-700 bg-red-100 dark:text-red-300 dark:bg-red-900/30' : 'text-gray-700 bg-gray-100 dark:text-gray-300 dark:bg-gray-700'
                 }`}>
                   {stat.change}
+                </span>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                  {stat.name}
+                </p>
+                <p className="text-xl font-bold text-gray-900 dark:text-white">
+                  {stat.value}
                 </p>
               </div>
             </div>

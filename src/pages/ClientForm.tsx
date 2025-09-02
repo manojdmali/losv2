@@ -52,7 +52,7 @@ const ClientForm: React.FC = () => {
       id: `submission_${Date.now()}`,
       formId: schema!.id,
       formTitle: schema!.title,
-      category: getCategoryFromTitle(schema!.title),
+      category: schema!.categoryId || 'uncategorized',
       status: 'pending' as const,
       submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -71,14 +71,7 @@ const ClientForm: React.FC = () => {
     }, 2000);
   };
   
-  const getCategoryFromTitle = (title: string) => {
-    const lower = title.toLowerCase();
-    if (lower.includes('loan')) return 'Loan Applications';
-    if (lower.includes('kyc') || lower.includes('verification')) return 'KYC Verification';
-    if (lower.includes('business')) return 'Business Details';
-    if (lower.includes('document') || lower.includes('upload')) return 'Document Upload';
-    return 'Other Forms';
-  };
+
 
   const shouldShowField = (field: any) => {
     if (!field.conditionalLogic) return true;
@@ -197,23 +190,15 @@ const ClientForm: React.FC = () => {
           </div>
         );
       case 'api-select':
-        const [apiOptions, setApiOptions] = React.useState<string[]>([]);
-        const [loading, setLoading] = React.useState(true);
-        
-        React.useEffect(() => {
-          if (field.apiUrl) {
-            // Simulate API call with mock data
-            setTimeout(() => {
-              const mockData = field.apiUrl.includes('states') 
-                ? ['Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Gujarat', 'Rajasthan']
-                : field.apiUrl.includes('cities')
-                ? ['Mumbai', 'Pune', 'Nashik', 'Nagpur', 'Aurangabad']
-                : ['Technology', 'Healthcare', 'Finance', 'Manufacturing', 'Retail'];
-              setApiOptions(mockData);
-              setLoading(false);
-            }, 1000);
+        const getApiOptions = () => {
+          if (field.apiUrl?.includes('states')) {
+            return ['Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Gujarat', 'Rajasthan'];
+          } else if (field.apiUrl?.includes('cities')) {
+            return ['Mumbai', 'Pune', 'Nashik', 'Nagpur', 'Aurangabad'];
+          } else {
+            return ['Technology', 'Healthcare', 'Finance', 'Manufacturing', 'Retail'];
           }
-        }, [field.apiUrl]);
+        };
         
         return (
           <div>
@@ -222,16 +207,15 @@ const ClientForm: React.FC = () => {
               className={baseClasses}
               value={formData[field.id] || ''}
               onChange={(e) => handleInputChange(field.id, e.target.value)}
-              disabled={loading}
             >
-              <option value="">{loading ? 'Loading options...' : 'Select an option'}</option>
-              {apiOptions.map((option, idx) => (
+              <option value="">Select an option</option>
+              {getApiOptions().map((option, idx) => (
                 <option key={idx} value={option}>{option}</option>
               ))}
             </select>
             {field.apiUrl && (
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Data source: {field.apiUrl}
+                API: {field.apiUrl}
               </p>
             )}
           </div>
@@ -239,24 +223,24 @@ const ClientForm: React.FC = () => {
       case 'qa':
         const qaOptions = field.options || ['Excellent', 'Good', 'Average', 'Poor', 'Not Applicable'];
         return (
-          <div className="space-y-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
             <div className="flex items-start">
-              <HelpCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-2 mt-0.5" />
+              <HelpCircle className="h-4 w-4 text-blue-600 dark:text-blue-400 mr-2 mt-1" />
               <div className="flex-1">
-                <p className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-3">
+                <p className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
                   {field.label}
                 </p>
                 {field.qaType === 'multiple' ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {qaOptions.map((option, idx) => (
-                      <label key={idx} className="flex items-center p-2 hover:bg-blue-100 dark:hover:bg-blue-800/30 rounded-md transition-colors">
+                      <label key={idx} className="flex items-center p-1 hover:bg-blue-100 dark:hover:bg-blue-800/30 rounded transition-colors">
                         <input 
                           type="checkbox" 
-                          className="mr-3 h-4 w-4 text-blue-600 rounded" 
+                          className="mr-2 h-3 w-3 text-blue-600 rounded" 
                           value={option}
-                          checked={(formData[field.id] || []).includes(option)}
+                          checked={Array.isArray(formData[field.id]) && formData[field.id].includes(option)}
                           onChange={(e) => {
-                            const currentValues = formData[field.id] || [];
+                            const currentValues = Array.isArray(formData[field.id]) ? formData[field.id] : [];
                             const newValues = e.target.checked 
                               ? [...currentValues, option]
                               : currentValues.filter((v: string) => v !== option);
@@ -266,21 +250,19 @@ const ClientForm: React.FC = () => {
                         <span className="text-sm text-blue-700 dark:text-blue-300">{option}</span>
                       </label>
                     ))}
-                    <div className="mt-3">
-                      <textarea
-                        className="w-full px-3 py-2 border border-blue-300 dark:border-blue-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                        rows={2}
-                        placeholder="Additional comments (optional)..."
-                        value={formData[`${field.id}_comments`] || ''}
-                        onChange={(e) => handleInputChange(`${field.id}_comments`, e.target.value)}
-                      />
-                    </div>
+                    <textarea
+                      className="w-full px-2 py-1 border border-blue-300 dark:border-blue-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm mt-2"
+                      rows={2}
+                      placeholder="Additional comments..."
+                      value={formData[`${field.id}_comments`] || ''}
+                      onChange={(e) => handleInputChange(`${field.id}_comments`, e.target.value)}
+                    />
                   </div>
                 ) : (
                   <textarea
-                    className="w-full px-3 py-2 border border-blue-300 dark:border-blue-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-                    rows={4}
-                    placeholder="Please provide a detailed answer..."
+                    className="w-full px-2 py-2 border border-blue-300 dark:border-blue-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
+                    rows={3}
+                    placeholder="Please provide your answer..."
                     value={formData[field.id] || ''}
                     onChange={(e) => handleInputChange(field.id, e.target.value)}
                     required={field.required}
@@ -340,6 +322,26 @@ const ClientForm: React.FC = () => {
           <div className="lg:col-span-2">
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-6 md:p-8">
               <div className="mb-8">
+                <div className="flex items-center mb-3">
+                  {schema.categoryId && (() => {
+                    const categories = JSON.parse(localStorage.getItem('categories') || '[]');
+                    const category = categories.find((c: any) => c.id === schema.categoryId);
+                    const subCategories = JSON.parse(localStorage.getItem('subCategories') || '[]');
+                    const subCategory = subCategories.find((sc: any) => sc.id === schema.subCategoryId);
+                    return (
+                      <div className="flex items-center space-x-2 mb-2">
+                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-sm rounded-full font-medium">
+                          {category?.name || 'Category'}
+                        </span>
+                        {subCategory && (
+                          <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm rounded-full">
+                            {subCategory.name}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{schema.title}</h1>
                 {schema.description && (
                   <p className="text-gray-600 dark:text-gray-400">{schema.description}</p>

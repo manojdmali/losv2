@@ -6,9 +6,10 @@ import { toggleTheme, logout } from '../../store/slices/authSlice';
 
 interface HeaderProps {
   onMenuClick: () => void;
+  isCollapsed?: boolean;
 }
 
-const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
+const Header: React.FC<HeaderProps> = ({ onMenuClick, isCollapsed }) => {
   const dispatch = useDispatch();
   const { user, theme } = useSelector((state: RootState) => state.auth);
   const { unreadCount } = useSelector((state: RootState) => state.notification);

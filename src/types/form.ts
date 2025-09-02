@@ -24,6 +24,8 @@ export interface FormSchema {
   title: string;
   description?: string;
   fields: FormField[];
+  categoryId?: string;
+  subCategoryId?: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -22,20 +22,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [theme]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
-      <div className="float-left">
-        <Sidebar 
-          isOpen={sidebarOpen} 
-          isCollapsed={sidebarCollapsed}
-          onClose={() => setSidebarOpen(false)}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        />
-      </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+      <Sidebar 
+        isOpen={sidebarOpen} 
+        isCollapsed={sidebarCollapsed}
+        onClose={() => setSidebarOpen(false)}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+      />
       
-      <div className={`float-right transition-all duration-300 ${sidebarCollapsed ? 'w-[calc(100%-4rem)]' : 'w-[calc(100%-16rem)]'} min-h-screen`}>
-        <Header onMenuClick={() => setSidebarOpen(true)} />
+      <div className="flex-1 flex flex-col">
+        <Header onMenuClick={() => setSidebarOpen(true)} isCollapsed={sidebarCollapsed} />
         
-        <main className="p-6">
+        <main className="flex-1 p-4 lg:p-6">
           {children}
         </main>
       </div>
