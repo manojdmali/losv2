@@ -37,8 +37,12 @@ const ClientPortal: React.FC = () => {
     loadForms();
     loadSubmissions();
     
-
-  }, [searchParams]);
+    // Redirect to submissions page if tab=submissions
+    const tab = searchParams.get('tab');
+    if (tab === 'submissions') {
+      navigate('/submissions');
+    }
+  }, [searchParams, navigate]);
 
   const loadForms = () => {
     const allForms = [];
@@ -127,81 +131,79 @@ const ClientPortal: React.FC = () => {
         </button>
       </div>
 
-      {activeTab === 'forms' && (
-        <div className="space-y-8">
-          {categories.map((category) => (
-            <div key={category.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-              {/* Category Header */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                <div className="flex items-center">
-                  <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm mr-4">
-                    <category.icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{category.name}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{category.description}</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                      {category.forms.length} forms
-                    </span>
-                  </div>
+      <div className="space-y-8">
+        {categories.map((category) => (
+          <div key={category.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
+            {/* Category Header */}
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center">
+                <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm mr-4">
+                  <category.icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">{category.name}</h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{category.description}</p>
+                </div>
+                <div className="text-right">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                    {category.forms.length} forms
+                  </span>
                 </div>
               </div>
-              
-              {/* Forms Grid */}
-              <div className="p-6">
-                {category.forms.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {category.forms.map((form) => (
-                      <Link
-                        key={form.id}
-                        to={`/client-form?id=${form.id}`}
-                        className="group relative bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-5 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 transform hover:-translate-y-1"
-                      >
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                            <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Hash className="h-3 w-3 text-gray-400" />
-                            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{form.fields.length}</span>
-                          </div>
-                        </div>
-                        
-                        <div className="mb-4">
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                            {form.title}
-                          </h4>
-                          {form.description && (
-                            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{form.description}</p>
-                          )}
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-500 dark:text-gray-400">Click to start</span>
-                          <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
-                        </div>
-                        
-                        {/* Hover overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-12">
-                    <div className="p-4 bg-gray-100 dark:bg-gray-700 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                      <FileText className="h-8 w-8 text-gray-400 dark:text-gray-500" />
-                    </div>
-                    <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No forms available</h4>
-                    <p className="text-gray-500 dark:text-gray-400 text-sm">Forms will appear here once they are created for this category.</p>
-                  </div>
-                )}
-              </div>
             </div>
-          ))}
-        </div>
-      )}
+            
+            {/* Forms Grid */}
+            <div className="p-6">
+              {category.forms.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {category.forms.map((form) => (
+                    <Link
+                      key={form.id}
+                      to={`/client-form?id=${form.id}`}
+                      className="group relative bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-5 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300 transform hover:-translate-y-1"
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                          <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Hash className="h-3 w-3 text-gray-400" />
+                          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{form.fields.length}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="mb-4">
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                          {form.title}
+                        </h4>
+                        {form.description && (
+                          <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{form.description}</p>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Click to start</span>
+                        <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
+                      </div>
+                      
+                      {/* Hover overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <div className="p-4 bg-gray-100 dark:bg-gray-700 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                    <FileText className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+                  </div>
+                  <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No forms available</h4>
+                  <p className="text-gray-500 dark:text-gray-400 text-sm">Forms will appear here once they are created for this category.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
 
 
       
